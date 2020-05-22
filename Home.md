@@ -54,9 +54,9 @@ $ ./xmlchange ATM2OCN_SMAPNAME=unset
 $ ./xmlchange OCN2ATM_FMAPNAME=unset
 $ ./xmlchange OCN2ATM_SMAPNAME=unset
 
-# OPTIONAL: change simulation lenght
+# OPTIONAL: change simulation lenght (following sets to 1 day, the default is 126 hours)
 $ ./xmlchange STOP_OPTION=nhours
-$ ./xmlchange STOP_N=126
+$ ./xmlchange STOP_N=24
 
 # OPTIONAL: adjust settings related with ESMF loging and job wall clock time
 $ ./xmlchange JOB_WALLCLOCK_TIME=00:10:00
@@ -73,7 +73,7 @@ $ ./xmlchange HIST_N=1
 ./case.submit
 ```
 
-### HYCOM with data atmosphere and ice
+### HYCOM with data atmosphere and ice (not fully tested!)
 
 ```
 # get app
@@ -98,9 +98,9 @@ $ ./xmlchange ATM2OCN_SMAPNAME=unset
 $ ./xmlchange OCN2ATM_FMAPNAME=unset
 $ ./xmlchange OCN2ATM_SMAPNAME=unset
 
-# OPTIONAL: change simulation lenght (it is 
+# OPTIONAL: change simulation lenght (following sets to 1 day, the default is 126 hours)
 $ ./xmlchange STOP_OPTION=nhours
-$ ./xmlchange STOP_N=126
+$ ./xmlchange STOP_N=24
 
 # OPTIONAL: adjust settings related with ESMF loging and job wall clock time
 $ ./xmlchange JOB_WALLCLOCK_TIME=00:10:00
@@ -125,6 +125,4 @@ $ ./xmlchange CREATE_ESMF_PET_FILES=TRUE
   * blkdat.input and nuopc attibutes (included into nuopc.runconfig) are handled by CIME
   * hycom\_settings, limits, patch\_input and ports\_input need to be supported by CIME but currently not included due to the lack of documentation about those configuration files and their relation to the blkdat.input
 
-* The current implementation of the application uses fixed number of PEs for HYCOM and it is set to 120. To change the domain decomposition in HYCOM side, a set of configuration files such as **patch.input** need to be modified through the CIME. 
-
-* The aggregation of existing fields that are provided by the CIME data components need to be supported. These fields could be exposed as new fields in the NUOPC layer and it could be transparent from the mediator. For example, existing Faxa\_rainl and Faxa\_rainc fields can be exposed to CMEPS as Faxa\_rain\_total.
+* The current implementation of the application uses fixed number of PEs for HYCOM and it is set to 120. To change the domain decomposition in HYCOM side, a set of configuration files such as **patch.input** need to be modified through the CIME.
