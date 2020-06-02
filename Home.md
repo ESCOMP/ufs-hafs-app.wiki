@@ -21,12 +21,18 @@ The current application supports two different compset,
 * Active ocean with data atmosphere
 * Active ocean with data atmosphere and ice
 
-When case is created, the following configuration options are set by CIME automatically for testing purpose.
+and two different resolution is also supported by the data atmosphere,
+
+* T62 ~ 210 km at Eq.
+* TL319 ~ 55 km at Eq.
+
+When case is created, the following configuration options are set by HYCOM CIME interface automatically.
 
 ```
 $ ./xmlchange RUN_STARTDATE=2019-08-29
 $ ./xmlchange START_TOD=0
 $ ./xmlchange DATM_PRESAERO=none
+$ ./xmlchnage COUPLING_MODE=hafs
 ```
 
 ### HYCOM with data atmosphere (no ice)
@@ -41,20 +47,26 @@ $ ./manage_externals/checkout_externals
 
 # create case
 $ cime/scripts
+# OPTION 1: spatial resolution for data atmosphere is T62
 $ CIME_MODEL=ufs ./create_newcase --compset CHYCOM_NYF --res T62_Atlantic8 --case Dorian_NYF_C --mpilib impi --driver nuopc
+# OPTION 2: spatial resolution for data atmosphere is TL319
+$ CIME_MODEL=ufs ./create_newcase --compset CHYCOM_NYF --res TL319_Atlantic8 --case Dorian_NYF_C --mpilib impi --driver nuopc
 
 # setup case
 $ cd Dorian_NYF_C
 $ ./case.setup
 
 # disable usage of static mapping files among the atm and ocn model components
+# OPTION 1: multiple command version
 $ ./xmlchange ATM2OCN_FMAPNAME=unset
 $ ./xmlchange ATM2OCN_VMAPNAME=unset
 $ ./xmlchange ATM2OCN_SMAPNAME=unset
 $ ./xmlchange OCN2ATM_FMAPNAME=unset
 $ ./xmlchange OCN2ATM_SMAPNAME=unset
+# OPTION 2: single command version
+$ ./xmlchange OCN2ATM_FMAPNAME=unset,OCN2ATM_SMAPNAME=unset,ATM2OCN_FMAPNAME=unset,ATM2OCN_SMAPNAME=unset,ATM2OCN_VMAPNAME=unset
 
-# OPTIONAL: change simulation lenght (following sets to 1 day, the default is 126 hours)
+# OPTIONAL: change simulation lenght (following command sets to 1 day, the default is 126 hours)
 $ ./xmlchange STOP_OPTION=nhours
 $ ./xmlchange STOP_N=24
 
@@ -119,10 +131,19 @@ $ ./xmlchange CREATE_ESMF_PET_FILES=TRUE
 
 ### Known Issues and Limitations
 
-* The current data atmosphere provides forcing data to ocean component in a very coarse temporal resolution (monthly). This is beacuse it is desined mainly for climate applications. The high-resolution (both in temporal and spatial) state-of-art reanalysis datasets need to be supported by CIME for regional applications of HYCOM and MOM6. The possible candidates are [ERA5](https://cds.climate.copernicus.eu/cdsapp#!/dataset/reanalysis-era5-pressure-levels?tab=overview), [MERRA2](https://disc.gsfc.nasa.gov/datasets?keywords=%22MERRA-2%22&page=1&source=Models%2FAnalyses%20MERRA-2), [JRA55](https://jra.kishou.go.jp/JRA-55/index_en.html) etc.
+* In the current implementation, the data atmosphere provides forcing data (CORE2\_NYF Coordinated Ocean-ice Reference Experiments - CORE - Version 2 Normal Year Forcing) to ocean component in a very coarse temporal resolution (monthly). 
+	*  This is because CIME data component mainly designed for climate applications. The high-resolution (both in temporal and spatial scale) state-of-art reanalysis datasets need to be supported by CIME for regional applications such as HYCOM and MOM6.
+	*  The possible candidates are [ERA5](https://cds.climate.copernicus.eu/cdsapp#!/dataset/reanalysis-era5-pressure-levels?tab=overview), [MERRA2](https://disc.gsfc.nasa.gov/datasets?keywords=%22MERRA-2%22&page=1&source=Models%2FAnalyses%20MERRA-2), [JRA55](https://jra.kishou.go.jp/JRA-55/index_en.html).
 
-* Status of CIME generated HYCOM configuration files:
-  * blkdat.input and nuopc attibutes (included into nuopc.runconfig) are handled by CIME
-  * hycom\_settings, limits, patch\_input and ports\_input need to be supported by CIME but currently not included due to the lack of documentation about those configuration files and their relation to the blkdat.input
+* Currently, HYCOM CIME interface supports autogeneration of two main configuration files.
+  * blkdat.input
+  * ESMF/NUOPC attibutes to run model in coupled mode. It is included into CMEPS nuopc.runconfig file.
+  * hycom\_settings, limits, patch\_input and ports\_input need to be supported by CIME but currently not included due to the lack of documentation about those configuration files.
 
-* The current implementation of the application uses fixed number of PEs for HYCOM and it is set to 120. To change the domain decomposition in HYCOM side, a set of configuration files such as **patch.input** need to be modified through the CIME.
+* The current implementation of the application uses fixed number of PEs for active HYCOM (set to 120 for Hurricane Dorian use case). To change the domain decomposition in HYCOM side, the related configuration files such as **patch.input** need to be handled by the CIME.
+
+* Need to improve CIME/CMEPS unit handling in data components. Currently a new CPP flag (DATM) is defined in HYCOM cap to use correct units for precipitation field when it is coupled with the data atmosphere. 
+
+* The optional atmosphere-ocean flux calculation can be added to CIME data components (i.e. data atmosphere) to eliminate usage of atmosphere-ocean flux calculation in CMEPS mediator. This is currently required to calculate wind stress components from the surface wind components.
+
+* The ground temperature (gt, inst\_temp\_height\_surface) required by the HYCOM interface can not be provided by the CIME data atmosphere due to the missing field in the CORE2\_NYF dataset. The ground temperature field is removed from the exchange field list in HYCOM cap.
