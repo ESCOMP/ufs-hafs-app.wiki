@@ -1,6 +1,6 @@
 ## HYCOM Application
 
-This document aims to provide brief information about coupling HYCOM regional application with data components through the use of Common Infrastructure for Modeling the Earth ([CIME](http://esmci.github.io/cime/versions/ufs_release_v1.0/html/index.html)) Case Control System (CCS) and Community Mediator for Earth Prediction Systems ([CMEPS](https://github.com/ESCOMP/CMEPS)). 
+This document aims to provide brief information about coupling HYCOM regional application with data components through the use of Common Infrastructure for Modeling the Earth ([CIME](http://esmci.github.io/cime/versions/ufs_release_v1.0/html/index.html)) Case Control System (CCS) and Community Mediator for Earth Prediction Systems ([CMEPS](https://github.com/ESCOMP/CMEPS)). The purpose of this work is to demonstrate the use of data models to support hierarchical model development of the fully coupled atmosphere-ocean configuration to be used in NOAA's Hurricane Analysis and Forecast System (HAFS). A data atmosphere is used in place of the active UFS atmosphere in order to develop the CMEPS coupling with HYCOM without needing to run the active atmosphere.
 
 CMEPS is a NUOPC-compliant mediator component used for coupling Earth system model components. It is currently being used in NCAR's Community Earth System Model ([CESM](http://www.cesm.ucar.edu)) and NOAA's subseasonal-to-seasonal coupled system ([UFS-S2S](https://github.com/ufs-community/ufs-s2s-model)).
 
