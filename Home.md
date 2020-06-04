@@ -6,13 +6,13 @@ CMEPS is a NUOPC-compliant mediator component used for coupling Earth system mod
 
 ## Components
 
-| **Component**       | **Model**       | **Repository / Branch** |
-|---------------------|:---------------:|:------------------------:|
-|**ATM**              | DATM            | [CIME](https://github.com/ESMCI/cime.git) (ufs-hafs-app_updated, based on master - Apr 15) | 
-|**OCN**              | HYCOM           | [HYCOM](https://github.com/hafs-community/HYCOM-src.git) (ufs-hafs-app_updated) |
-|**ICE**              | DICE            | [CIME](https://github.com/ESMCI/cime.git) (ufs-hafs-app_updated, based on master - Apr 15) |
-|**CIME CCS**         |                 | [CIME](https://github.com/ESMCI/cime.git) (ufs-hafs-app_updated, based on master - Apr 15) |
-|**CMEPS mediator**   |                 | [CMEPS](https://github.com/ESCOMP/CMEPS.git) (ufs-hafs-app_updated, based on master - Apr 10) |                                 
+| **Component** | **Model** | **Repository / Branch** |
+|---------------|:---------:|:------------------------:|
+|**ATM**        | DATM      | [CIME](https://github.com/ESMCI/cime.git) (master, [@3d03e31](https://github.com/ESMCI/cime/commit/3d03e31f22f37d54836be08794a5e2ce9bb06b9e)) | 
+|**OCN**        | HYCOM     | [HYCOM](https://github.com/hafs-community/HYCOM-src.git) (feature/NUOPC\_datm\_no\_mesh, [@eeba995](https://github.com/hafs-community/HYCOM-src/commit/eeba995f15bcb3038587cb1e0feffcb585c46b49)) |
+|**ICE**        | DICE      | [CIME](https://github.com/ESMCI/cime.git) (master, [@3d03e31](https://github.com/ESMCI/cime/commit/3d03e31f22f37d54836be08794a5e2ce9bb06b9e)) |
+|**CIME**       | CCS       | [CIME](https://github.com/ESMCI/cime.git) (master, [@3d03e31](https://github.com/ESMCI/cime/commit/3d03e31f22f37d54836be08794a5e2ce9bb06b9e)) |
+|**CMEPS**      | Mediator  | [CMEPS](https://github.com/ESCOMP/CMEPS.git) (master, [@7d841dd](https://github.com/ESCOMP/CMEPS/commit/7d841dd758655ab07c36d9080941749eb3c01ea8)) |                                 
 
 ## Supported Compsets
 
@@ -56,16 +56,6 @@ $ CIME_MODEL=ufs ./create_newcase --compset CHYCOM_NYF --res TL319_Atlantic8 --c
 $ cd Dorian_NYF_C
 $ ./case.setup
 
-# disable usage of static mapping files among the atm and ocn model components
-# OPTION 1: multiple command version
-$ ./xmlchange ATM2OCN_FMAPNAME=unset
-$ ./xmlchange ATM2OCN_VMAPNAME=unset
-$ ./xmlchange ATM2OCN_SMAPNAME=unset
-$ ./xmlchange OCN2ATM_FMAPNAME=unset
-$ ./xmlchange OCN2ATM_SMAPNAME=unset
-# OPTION 2: single command version
-$ ./xmlchange OCN2ATM_FMAPNAME=unset,OCN2ATM_SMAPNAME=unset,ATM2OCN_FMAPNAME=unset,ATM2OCN_SMAPNAME=unset,ATM2OCN_VMAPNAME=unset
-
 # OPTIONAL: change simulation lenght (following command sets to 1 day, the default is 126 hours)
 $ ./xmlchange STOP_OPTION=nhours
 $ ./xmlchange STOP_N=24
@@ -102,13 +92,6 @@ $ CIME_MODEL=ufs ./create_newcase --compset CHYCOM_NYF_DICE --res T62_Atlantic8 
 # setup case
 $ cd Dorian_NYF_C.DICE
 $ ./case.setup
-
-# disable usage of static mapping files among the atm and ocn model components
-$ ./xmlchange ATM2OCN_FMAPNAME=unset
-$ ./xmlchange ATM2OCN_VMAPNAME=unset
-$ ./xmlchange ATM2OCN_SMAPNAME=unset
-$ ./xmlchange OCN2ATM_FMAPNAME=unset
-$ ./xmlchange OCN2ATM_SMAPNAME=unset
 
 # OPTIONAL: change simulation lenght (following sets to 1 day, the default is 126 hours)
 $ ./xmlchange STOP_OPTION=nhours
