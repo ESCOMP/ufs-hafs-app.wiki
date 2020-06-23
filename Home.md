@@ -1,18 +1,18 @@
 ## HYCOM Application
 
-This document aims to provide brief information about coupling HYCOM regional application with data components through the use of Common Infrastructure for Modeling the Earth ([CIME](http://esmci.github.io/cime/versions/ufs_release_v1.0/html/index.html)) Case Control System (CCS) and Community Mediator for Earth Prediction Systems ([CMEPS](https://github.com/ESCOMP/CMEPS)). The purpose of this work is to demonstrate the use of data models to support hierarchical model development of the fully coupled atmosphere-ocean configuration to be used in NOAA's Hurricane Analysis and Forecast System (HAFS). A data atmosphere is used in place of the active UFS atmosphere in order to develop the CMEPS coupling with HYCOM without needing to run the active atmosphere.
+This document aims to provide brief information about coupling HYCOM regional application with data components through the use of Community Data Models for Earth Prediction Systems ([CDEPS](https://github.com/ESCOMP/CDEPS)), Common Infrastructure for Modeling the Earth ([CIME](http://esmci.github.io/cime/versions/ufs_release_v1.0/html/index.html)) Case Control System (CCS) and Community Mediator for Earth Prediction Systems ([CMEPS](https://github.com/ESCOMP/CMEPS)). The purpose of this work is to demonstrate the use of data models to support hierarchical model development of the fully coupled atmosphere-ocean configuration to be used in NOAA's Hurricane Analysis and Forecast System (HAFS). A data atmosphere is used in place of the active UFS atmosphere in order to develop the CMEPS coupling with HYCOM without needing to run the active atmosphere.
 
 CMEPS is a NUOPC-compliant mediator component used for coupling Earth system model components. It is currently being used in NCAR's Community Earth System Model ([CESM](http://www.cesm.ucar.edu)) and NOAA's subseasonal-to-seasonal coupled system ([UFS-S2S](https://github.com/ufs-community/ufs-s2s-model)).
 
 ## Components
 
-| **Component** | **Model** | **Repository / Branch** |
-|---------------|:---------:|:------------------------:|
-|**ATM**        | DATM      | [CIME](https://github.com/ESMCI/cime.git) (master, [@3d03e31](https://github.com/ESMCI/cime/commit/3d03e31f22f37d54836be08794a5e2ce9bb06b9e)) | 
-|**OCN**        | HYCOM     | [HYCOM](https://github.com/hafs-community/HYCOM-src.git) (feature/NUOPC\_datm\_no\_mesh, [@eeba995](https://github.com/hafs-community/HYCOM-src/commit/eeba995f15bcb3038587cb1e0feffcb585c46b49)) |
-|**ICE**        | DICE      | [CIME](https://github.com/ESMCI/cime.git) (master, [@3d03e31](https://github.com/ESMCI/cime/commit/3d03e31f22f37d54836be08794a5e2ce9bb06b9e)) |
-|**CIME**       | CCS       | [CIME](https://github.com/ESMCI/cime.git) (master, [@3d03e31](https://github.com/ESMCI/cime/commit/3d03e31f22f37d54836be08794a5e2ce9bb06b9e)) |
-|**CMEPS**      | Mediator  | [CMEPS](https://github.com/ESCOMP/CMEPS.git) (master, [@7d841dd](https://github.com/ESCOMP/CMEPS/commit/7d841dd758655ab07c36d9080941749eb3c01ea8)) |                                 
+| **Component**       | **Model**       | **Repository / Branch** |
+|---------------------|:---------------:|:------------------------:|
+|**ATM**              | DATM            | [ESCOMP/CDEPS](https://github.com/ESCOMP/CDEPS/commit/c0eec95ded7aeea450800c8d6eb3425c0de89912) | 
+|**OCN**              | HYCOM           | [hafs-community/HYCOM-src](https://github.com/hafs-community/HYCOM-src/commit/4bd4979824643c98fb8c2b95609b4839f22f5b0b) |
+|**ICE**              | DICE            | [ESCOMP/CDEPS](https://github.com/ESCOMP/CDEPS/commit/c0eec95ded7aeea450800c8d6eb3425c0de89912) |
+|**CIME case control**|                 | [ESMCI/cime](https://github.com/ESMCI/cime/commit/b3fb69d87909baa542499363b8dddb2174d83ae4) |
+|**CMEPS mediator**   |                 | [ESCOMP/CMEPS](https://github.com/ESCOMP/CMEPS/commit/70b5daa1b428543fcc1d8d3776a95db631414d37) |                               
 
 ## Supported Compsets
 
@@ -20,11 +20,6 @@ The current application supports two different compset,
 
 * Active ocean with data atmosphere
 * Active ocean with data atmosphere and ice
-
-and two different resolution is also supported by the data atmosphere,
-
-* T62 ~ 210 km at Eq.
-* TL319 ~ 55 km at Eq.
 
 When case is created, the following configuration options are set by HYCOM CIME interface automatically.
 
@@ -34,6 +29,15 @@ $ ./xmlchange START_TOD=0
 $ ./xmlchange DATM_PRESAERO=none
 $ ./xmlchnage COUPLING_MODE=hafs
 ```
+## Supported Data Streams
+
+The current application supports two different data atmosphere,
+
+* **CORE.2 NYF (Normal Year Focing)** - This dataset provides one normal year of forcing for ocean-ice simulations. The temporal resolution of the data is monthly. Details are provided in the Large and Yeager (2004) report. It currently supports two resolution;
+	* T62 ~ 210 km at Eq.
+	* TL319 ~ 55 km at Eq.
+* **ECMWF's ERA5 Reanalysis** - The data cover the Earth on a 30km grid and resolve the atmosphere using 137 levels from the surface up to a height of 80km. ERA5 includes information about uncertainties for all variables at reduced spatial and temporal resolutions. The temporal resolution of the data is hourly.
+    * T639 ~ 30 km at Eq.
 
 ### HYCOM with data atmosphere (no ice)
 
@@ -47,13 +51,15 @@ $ ./manage_externals/checkout_externals
 
 # create case
 $ cime/scripts
-# OPTION 1: spatial resolution for data atmosphere is T62
-$ CIME_MODEL=ufs ./create_newcase --compset CHYCOM_NYF --res T62_Atlantic8 --case Dorian_NYF_C --mpilib impi --driver nuopc
-# OPTION 2: spatial resolution for data atmosphere is TL319
-$ CIME_MODEL=ufs ./create_newcase --compset CHYCOM_NYF --res TL319_Atlantic8 --case Dorian_NYF_C --mpilib impi --driver nuopc
+# OPTION 1: CORE.2 NYF with T62 spatial resolution (monthly)
+$ CIME_MODEL=ufs ./create_newcase --compset CHYCOM_NYF --res T62_Atlantic8 --case Dorian_C --mpilib impi --driver nuopc
+# OPTION 2: CORE.2 NYF with TL319 spatial resolution (monthly)
+$ CIME_MODEL=ufs ./create_newcase --compset CHYCOM_NYF --res TL319_Atlantic8 --case Dorian_C --mpilib impi --driver nuopc
+# OPTION 3: ERA5 with TL639 spatial resolution (hourly)
+$ CIME_MODEL=ufs ./create_newcase --compset CHYCOM_ERA5 --res TL639_Atlantic8 --case Dorian_C --mpilib impi --driver nuopc
 
 # setup case
-$ cd Dorian_NYF_C
+$ cd Dorian_C
 $ ./case.setup
 
 # OPTIONAL: change simulation lenght (following command sets to 1 day, the default is 126 hours)
@@ -87,10 +93,13 @@ $ ./manage_externals/checkout_externals
 
 # create case
 $ cime/scripts
-$ CIME_MODEL=ufs ./create_newcase --compset CHYCOM_NYF_DICE --res T62_Atlantic8 --case Dorian_NYF_C.DICE --mpilib impi --driver nuopc
+# OPTION 1: CORE.2 NYF with T62 spatial resolution (monthly)
+$ CIME_MODEL=ufs ./create_newcase --compset CHYCOM_NYF_DICE --res T62_Atlantic8 --case Dorian_C_wICE --mpilib impi --driver nuopc
+# OPTION 2: CORE.2 NYF with TL319 spatial resolution (monthly)
+$ CIME_MODEL=ufs ./create_newcase --compset CHYCOM_NYF_DICE --res TL319_Atlantic8 --case Dorian_C_wICE --mpilib impi --driver nuopc
 
 # setup case
-$ cd Dorian_NYF_C.DICE
+$ cd Dorian_C_wICE
 $ ./case.setup
 
 # OPTIONAL: change simulation lenght (following sets to 1 day, the default is 126 hours)
@@ -113,10 +122,6 @@ $ ./xmlchange CREATE_ESMF_PET_FILES=TRUE
 ```
 
 ### Known Issues and Limitations
-
-* In the current implementation, the data atmosphere provides forcing data (CORE2\_NYF Coordinated Ocean-ice Reference Experiments - CORE - Version 2 Normal Year Forcing) to ocean component in a very coarse temporal resolution (monthly). 
-	*  This is because CIME data component mainly designed for climate applications. The high-resolution (both in temporal and spatial scale) state-of-art reanalysis datasets need to be supported by CIME for regional applications such as HYCOM and MOM6.
-	*  The possible candidates are [ERA5](https://cds.climate.copernicus.eu/cdsapp#!/dataset/reanalysis-era5-pressure-levels?tab=overview), [MERRA2](https://disc.gsfc.nasa.gov/datasets?keywords=%22MERRA-2%22&page=1&source=Models%2FAnalyses%20MERRA-2), [JRA55](https://jra.kishou.go.jp/JRA-55/index_en.html).
 
 * Currently, HYCOM CIME interface supports autogeneration of two main configuration files.
   * blkdat.input
