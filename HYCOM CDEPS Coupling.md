@@ -9,7 +9,7 @@ CMEPS is a NUOPC-compliant mediator component used for coupling Earth system mod
 | **Component**       | **Model**       | **Repository / Branch** |
 |---------------------|:---------------:|:------------------------:|
 |**ATM**              | DATM            | [ESCOMP/CDEPS](https://github.com/ESCOMP/CDEPS) - master branch (cfc5345) | 
-|**OCN**              | HYCOM           | [hafs-community/HYCOM-src](https://github.com/hafs-community/HYCOM-src.git) - feature/NUOPC_merged branch (7a0f867) |
+|**OCN**              | HYCOM           | [hafs-community/HYCOM-src](https://github.com/hafs-community/HYCOM-src.git) - feature/NUOPC_merged branch (28b84ce) |
 |**ICE**              | DICE            | [ESCOMP/CDEPS](https://github.com/ESCOMP/CDEPS) - master branch (cfc5345) |
 |**CIME case control**|                 | [ESMCI/cime](https://github.com/ESMCI/cime) - ufs_fix branch (339f531) |
 |**CMEPS mediator**   |                 | [ESCOMP/CMEPS](https://github.com/ESCOMP/CMEPS) - master branch (7654038)|                               
@@ -31,11 +31,8 @@ $ ./xmlchnage COUPLING_MODE=hafs
 ```
 ## Supported Data Streams
 
-The current application supports two different data atmosphere,
+The current application supports following data atmosphere,
 
-* **CORE.2 NYF (Normal Year Focing)** - This dataset provides one normal year of forcing for ocean-ice simulations. The temporal resolution of the data is monthly. Details are provided in the Large and Yeager (2004) report. It currently supports two resolution;
-	* T62 ~ 210 km at Eq.
-	* TL319 ~ 55 km at Eq.
 * **ECMWF's ERA5 Reanalysis** - The data cover the Earth on a 30km grid and resolve the atmosphere using 137 levels from the surface up to a height of 80km. ERA5 includes information about uncertainties for all variables at reduced spatial and temporal resolutions. The temporal resolution of the data is hourly.
     * T639 ~ 30 km at Eq.
 
@@ -56,11 +53,7 @@ $ ln -fs ../HAFS/sorc/hafs_forecast.fd model
 
 # create case
 $ cd cime/scripts
-# OPTION 1: CORE.2 NYF with T62 spatial resolution (monthly)
-$ CIME_MODEL=ufs ./create_newcase --compset CHYCOM_NYF --res T62_Atlantic8 --case Dorian_C --mpilib impi --driver nuopc
-# OPTION 2: CORE.2 NYF with TL319 spatial resolution (monthly)
-$ CIME_MODEL=ufs ./create_newcase --compset CHYCOM_NYF --res TL319_Atlantic8 --case Dorian_C --mpilib impi --driver nuopc
-# OPTION 3: ERA5 with TL639 spatial resolution (hourly)
+# ERA5 with TL639 spatial resolution (hourly)
 $ CIME_MODEL=ufs ./create_newcase --compset CHYCOM_ERA5 --res TL639_Atlantic8 --case Dorian_C --mpilib impi --driver nuopc
 
 # setup case
@@ -144,13 +137,9 @@ The initial results of sea surface temperature (SST) for HYCOM coupled with ERA5
 
 ### Known Issues and Limitations
 
-* Currently, HYCOM CIME interface supports autogeneration of two main configuration files.
-  * blkdat.input
-  * ESMF/NUOPC attibutes to run model in coupled mode. It is included into CMEPS nuopc.runconfig file.
-  * hycom\_settings, limits, patch\_input and ports\_input need to be supported by CIME but currently not included due to the lack of documentation about those configuration files.
+* The HYCOM CIME interface is updated to handle all namelist files except **ports\_input**, which is used to define open-boundaries.
+  * The auto-generation of patch\_input is now supported by using [HYCOM-tools](https://github.com/HYCOM/HYCOM-tools). The installation of the HYCOM-Tools is the user responsibility and **HYCOM\_TOOLS\_PATH** environment variable need to be set to point to top level HYCOM-tools directory. The standard output of _partit_ command is written to $RUNDIR/partit\_log.txt.
 
-* The current implementation of the application uses fixed number of PEs for active HYCOM (set to 120 for Hurricane Dorian use case). To change the domain decomposition in HYCOM side, the related configuration files such as **patch.input** need to be handled by the CIME. This requires external installation of [HYCOM-tools](https://github.com/HYCOM/HYCOM-tools).
-
-* The optional atmosphere-ocean flux calculation can be added to CIME data components (i.e. data atmosphere) to eliminate usage of atmosphere-ocean flux calculation in CMEPS mediator. This is currently required to calculate wind stress components from the surface wind components. ERA5 dataset provides wind stress components directly to the model component.
-
-* The ground temperature (gt, inst\_temp\_height\_surface) required by the HYCOM interface can not be provided by the CIME data atmosphere due to the missing field in the CORE2\_NYF dataset. The ground temperature field is removed from the exchange field list in HYCOM cap.
+  * The custom **ports\_input** can be provided to the HYCOM by putting it into `$CASEROOT/SourceMods/src.hycom` directory, otherwise the CIME interface tries to find the **ports\_input** in the `$DIN\_LOC\_ROOT/hafs/dorian` directory. If **HYCOM\_TOOLS\_PATH** is provided, then **topo\_ports** utility is used to check the integrity of the **ports\_input** file. The standard output of _topo\_ports_ command is written to $RUNDIR/topo\_ports\_log.txt.
+ 
+  * The hycom\_settings is not handled by the CIME CSS because it is not used by the model.
