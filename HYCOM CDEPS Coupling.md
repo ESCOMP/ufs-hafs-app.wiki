@@ -44,6 +44,7 @@ $ git clone https://github.com/ESCOMP/ufs-hafs-app.git
 
 # checkout components
 $ cd ufs-hafs-app
+$ git checkout hafs-0.1.0
 $ ./manage_externals/checkout_externals
 
 # create link under src/ directory (this is required beacuse HAFS app does not follow common convention in directory naming)
@@ -79,7 +80,9 @@ $ ./xmlchange HIST_N=1
 ./case.submit
 ```
 
-### HYCOM with data atmosphere and ice (not fully tested!)
+### HYCOM with data atmosphere and ice
+
+Note that this configuration is not tested fully with the latest version of the application.
 
 ```
 # get app
@@ -87,6 +90,7 @@ $ git clone https://github.com/ESCOMP/ufs-hafs-app.git
 
 # checkout components
 $ cd ufs-hafs-app
+$ git checkout hafs-0.1.0
 $ ./manage_externals/checkout_externals
 
 # create link under src/ directory (this is required beacuse HAFS app does not follow common convention in directory naming)
