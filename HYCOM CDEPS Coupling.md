@@ -9,7 +9,7 @@ CMEPS is a NUOPC-compliant mediator component used for coupling Earth system mod
 | **Component**       | **Model**       | **Repository / Branch** |
 |---------------------|:---------------:|:------------------------:|
 |**ATM**              | DATM            | [ESCOMP/CDEPS](https://github.com/ESCOMP/CDEPS) - master branch (cfc5345) | 
-|**OCN**              | HYCOM           | [hafs-community/HYCOM-src](https://github.com/hafs-community/HYCOM-src.git) - feature/NUOPC_merged branch (28b84ce) |
+|**OCN**              | HYCOM           | [hafs-community/HYCOM-src](https://github.com/hafs-community/HYCOM-src.git) - feature/NUOPC_merged branch (7a0f867) |
 |**ICE**              | DICE            | [ESCOMP/CDEPS](https://github.com/ESCOMP/CDEPS) - master branch (cfc5345) |
 |**CIME case control**|                 | [ESMCI/cime](https://github.com/ESMCI/cime) - ufs_fix branch (339f531) |
 |**CMEPS mediator**   |                 | [ESCOMP/CMEPS](https://github.com/ESCOMP/CMEPS) - master branch (7654038)|                               
