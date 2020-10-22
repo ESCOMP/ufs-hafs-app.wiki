@@ -63,15 +63,19 @@ tar -zxvf RUN_test_20201022.tar.gz
 cd RUN_test
 ln -s /work/noaa/$GROUP/$USER/HAFS/sorc/hafs_forecast.fd/tests/fv3_32bit.exe .
 
-# Edit datm_in and fix following paths accounding to the run directory
-# model_maskfile that points ERA5 ESMF mesh file
-# model_meshfile ERA5 ESMF mesh file
+# Edit datm_in and fix following paths according to new run directory
+# 1) model_maskfile that points ERA5 ESMF mesh file
+# 2) model_meshfile ERA5 ESMF mesh file
 
-# Edit datm.streams.xml and fix following paths accounding to the run directory
-# stream_mesh_file that points ERA5 ESMF mesh file
-# stream_data_files that points ERA5 input
+# Edit datm.streams.xml and fix following paths according to new run directory
+# 1) stream_mesh_file that points ERA5 ESMF mesh file
+# 2) stream_data_files that points ERA5 input
 
-# Optional: edit job_card and change defined account 
+# Edit nems.configure and fix following paths according to new run directory
+# 1) domain_atm and mesh_atm under ATM_attributes:: section
+# 2) diro under ATM_modelio:: section 
+
+# Edit job_card and change defined account if it is different from "nems"
 # by default it is set as #SBATCH --account=nems
 
 # Submit job
