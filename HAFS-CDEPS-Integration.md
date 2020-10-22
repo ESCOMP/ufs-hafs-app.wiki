@@ -38,7 +38,8 @@ The current implementation is tested on the **MSU Orion** platform.
   module use /work/noaa/nems/tufuk/progs/modulefiles/esmfpkgs/intel/2018.4
   module load esmf-8.1.0b24_patched_nothreading-ncdfio-intelmpi-O
   ```
-
+  This build adds the build flag `-DMUST_NOTUSE_MALLOC_TRIM` to avoid a hang with Intel on Orion.  A later snapshot of ESMF (8.1bs33) is expected to fix this issue.
+  
 ## Steps to run the model (DATM+HYCOM)
 
 ```
@@ -79,24 +80,24 @@ sbatch job_card
 
 ## Initial validation with ERA5 dataset
 
-The initial results of sea surface temperature (SST) for HYCOM coupled with ERA5 data atmosphere can be seen in Fig. 1 (2019-09-02). In this case, the model results are compared with the available observation (OBS, [GHRSST](https://www.ghrsst.org)), standalone HYCOM simulation forced with GFS v15 (GFS) and HYCOM coupeld with CDEPS data atmosphere using ERA5 dataset (ERA). As it can be seen that, the ERA simulation is able to reproduce main spatial and temporal characteristics of both observational data and model forced with GFS v15 output.
+The initial results of sea surface temperature (SST) for HYCOM coupled with ERA5 data atmosphere can be seen in Fig. 1 (2019-09-02). In this case, the model results are compared with the available observations (OBS, [GHRSST](https://www.ghrsst.org)), a standalone HYCOM simulation forced with GFS v15 (GFS) and HYCOM coupled with the CDEPS data atmosphere using the ERA5 dataset (ERA). It can be seen that the ERA simulation is able to reproduce main spatial and temporal characteristics of both the observational data and the model forced with GFS v15 output.
 
 |   |
 |:-:|
 | <img src="images/Fig_02_20190902.png"> |
-| *Figure 1: Daily average sea surface temperature (SST) and time-series. The grey shaded area in the time series show the time period (2019-09-02) that is used to calculate daily avarage for spatial plot. The black box in the spatial plot indicates the sub-region that is used to caluclate the time-series.* | 
+| *Figure 1: Daily average sea surface temperature (SST) and time-series. The grey shaded area in the time series show the time period (2019-09-02) that is used to calculate daily average for spatial plot. The black box in the spatial plot indicates the sub-region that is used to calculate the time-series.* | 
 
 ## What is next?
 
-* The implementation needs to be integrated with the model more tightly by using regression test approach (_rt.sh_). This is currently under progress.
+* Configurations with data models need to be added to the regression test framework (_rt.sh_). This is currently in progress.
 
-* In HYCOM side, the model still reads the forcing from static files and ESMF/NUOPC layer is updating or overwriting them in the coupled mode. It would be nice to have a set of forcing files full of zeros. This will help us in the development phase to be sure that all the fileds are overwriten by HYCOM ESMF/NUOPC cap.
+* For HYCOM, the model still reads forcings from static files and the NUOPC Connector overwrites these fields when run in the coupled mode. An option is needed to either read in all zeros, or replace fields with zeros in memory, in order to ensure that all fields are correctly overwritten by the NUOPC Connector in coupled mode.  (i.e., that offline forcings are not accidentally used)
 
-* The configuration of active atmosphere and data ocean needs to be implmented. This will also requires to add new data stream in CDEPS side to allow foring active atmosphere with high-resolution (both temporal and spatial) ocean product. The possible candidates are;
+* A configuration with active atmosphere and data ocean needs to be implemented. This requires adding a new data stream to CDEPS to allow forcing the active atmosphere with high-resolution (both temporal and spatial) ocean products. Candidates are:
 
 	* [GHRSST](https://www.ghrsst.org) - 2002-ongoing (daily), ~5km
 	* [NOAA High-Resolution Blenden Analysis of SST](https://climatedataguide.ucar.edu/climate-data/sst-data-noaa-high-resolution-025x025-blended-analysis-daily-sst-and-ice-oisstv2) - 1981-ongoing (daily), 0.25 deg.
 
-* The CDEPS need to be improved to support temporally subsettted data files. There is an active issue about it and can be found in [here](https://github.com/ESCOMP/CDEPS/issues/26).
+* CDEPS needs to be improved to support temporally sub-setting data files. See GitHub issue [here](https://github.com/ESCOMP/CDEPS/issues/26).
 
 
