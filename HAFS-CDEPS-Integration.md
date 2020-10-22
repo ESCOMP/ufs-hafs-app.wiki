@@ -1,6 +1,6 @@
-## Integrating CDEPS with HAFS Model
+## Data Model Capability in HAFS
 
-This document aims to provide details of integrating Community Data Models for Earth Prediction Systems ([CDEPS](https://github.com/ESCOMP/CDEPS)) with [UFS Weather Model] (https://github.com/hafs-community/ufs-hafs-model). The initial implementation is using ESMF/NUOPC based Community Mediator for Earth Prediction Systems ([CMEPS](https://github.com/ESCOMP/CMEPS)) as a mediator to couple active model components with data components such as data atmosphere (DATM) and data ocean (DOCN).
+This document aims to provide details of integrating the Community Data Models for Earth Prediction Systems ([CDEPS](https://github.com/ESCOMP/CDEPS)) with the [UFS HAFS Model](https://github.com/hafs-community/ufs-hafs-model). The implementation uses the ESMF/NUOPC based Community Mediator for Earth Prediction Systems ([CMEPS](https://github.com/ESCOMP/CMEPS)) as a mediator to couple active model components with data components such as data atmosphere (DATM) and data ocean (DOCN).  CDEPS is integrated directly into the HAFS workflow.
 
 ## Components
 
@@ -13,11 +13,11 @@ This document aims to provide details of integrating Community Data Models for E
 
 ## Supported Compsets
 
-The current implementation only supports data atmosphere (ECMWF's [ERA5](https://www.ecmwf.int/en/forecasts/datasets/reanalysis-datasets/era5) Reanalysis) and active HYCOM configuration but this will be extended to run configuration of active model (forecast) and data ocean case.
+The current implementation only supports the data atmosphere (using ECMWF's [ERA5](https://www.ecmwf.int/en/forecasts/datasets/reanalysis-datasets/era5) Reanalysis) and active HYCOM configuration. This will be extended to run a configuration with the active atmosphere model and data ocean.
 
 ## Supported Platforms
 
-The current implementation is only testes on **MSU Orion** platform.
+The current implementation is tested on the **MSU Orion** platform.
 
 ## Supported Data Streams
 
@@ -26,11 +26,11 @@ The current implementation is only testes on **MSU Orion** platform.
 
 ## Implementation Details and Current Limitations
 
-* The current implementation includes two model component that require [PIO](https://github.com/NCAR/ParallelIO) library to access (read and write) netCDF files. In this design, the NEMS build system is modified to use PIO library shipped as a part of CMEPS to build both CMEPS and CDEPS.
+* The current implementation includes two model components that require the [PIO](https://github.com/NCAR/ParallelIO) library to access (read and write) NetCDF files. In this design, the NEMS build system is modified to link the PIO library packaged with CMEPS to both CMEPS and CDEPS.  This will be updated to use an external PIO library.
 
-* The CMEPS used in [UFS S2S model](https://github.com/ufs-community/ufs-s2s-model) is mainly responsible to initialization of PIO library. Since, there are two components (CMEPS and CDEPS) that require PIO in the HAFS model, this approach fails beacuse the PIO initialization will be only vaild for mediator component (CMEPS). To fix the issue, PIO initialization is moved to NEMS driver. By this way, all the components could benefit of using PIO. The PIO initialization is also defined as optional in the mediator to support different UFS applications such as UFS S2S and HAFS. 
+* The CMEPS used in [UFS S2S model](https://github.com/ufs-community/ufs-s2s-model) is currently responsible to initialization of the PIO library. Since there are now two components (CMEPS and CDEPS) that require PIO in the HAFS model, this approach fails because the PIO initialization will be only valid for the mediator component (CMEPS). To fix the issue, the PIO initialization has been moved to the NEMS driver. In this way, multiple components can use PIO. The PIO initialization has been made optional in the mediator to support different UFS applications such as UFS S2S and HAFS. 
 
-* The UFS Weather Model is basically designed to have FV3 model always active. The build system of the model is slightly modified not to build FV3 and FMS in case of using data atmosphere.
+* The UFS Weather Model is designed to have the FV3atm model always active. The build system of the model is slightly modified not to build FV3 and FMS in case of using data atmosphere.
 
 * The current implementation uses custom build ESMF library (8.1.0 b24), which can be accessed by following commands.
 
