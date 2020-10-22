@@ -50,7 +50,7 @@ git clone --recursive -b feature/hafs_cdeps https://github.com/uturuncoglu/HAFS.
 # Build the model (HYCOM+CMEPS+CDEPS)
 # build_forecast.sh will call following command
 # ./compile.sh "$FV3" "$target" "HYCOM=Y CMEPS=Y CDEPS=Y" 32bit YES NO
-# $GROUP points to the group directory that user belongs such as nems
+# $GROUP variable points to the group directory that user belongs such as nems
 cd /work/noaa/$GROUP/$USER/HAFS/sorc
 ./build_forecast.sh
 
@@ -61,7 +61,10 @@ tar -zxvf RUN_test_20201022.tar.gz
 
 # Link model executable to run directory
 cd RUN_test
-ln -s /work/noaa/$GROUP/$USER/HAFS/sorc/hafs_forecast.fd/tests/fv3_32bit.exe .
+ln -sf /work/noaa/$GROUP/$USER/HAFS/sorc/hafs_forecast.fd/tests/fv3_32bit.exe .
+
+# Link module file
+ln -sf /work/noaa/$GROUP/$USER/HAFS/sorc/hafs_forecast.fd/modulefiles/orion.intel/fv3 modules.fcst
 
 # Edit datm_in and fix following paths according to new run directory
 # 1) model_maskfile that points ERA5 ESMF mesh file
