@@ -15,6 +15,10 @@ This document aims to provide details of integrating Community Data Models for E
 
 The current implementation only supports data atmosphere (ECMWF's [ERA5](https://www.ecmwf.int/en/forecasts/datasets/reanalysis-datasets/era5) Reanalysis) and active HYCOM configuration but this will be extended to run configuration of active model (forecast) and data ocean case.
 
+## Supported Platforms
+
+The current implementation is only testes on **MSU Orion** platform.
+
 ## Supported Data Streams
 
 * Data Atmosphere (DATM):
