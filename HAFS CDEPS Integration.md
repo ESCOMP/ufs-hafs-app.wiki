@@ -1,0 +1,98 @@
+## Integrating CDEPS with HAFS Model
+
+This document aims to provide details of integrating Community Data Models for Earth Prediction Systems ([CDEPS](https://github.com/ESCOMP/CDEPS)) with [UFS Weather Model] (https://github.com/hafs-community/ufs-hafs-model). The initial implementation is using ESMF/NUOPC based Community Mediator for Earth Prediction Systems ([CMEPS](https://github.com/ESCOMP/CMEPS)) as a mediator to couple active model components with data components such as data atmosphere (DATM) and data ocean (DOCN).
+
+## Components
+
+| **Component**       | **Model**       | **Repository / Branch** |
+|---------------------|:---------------:|:------------------------:|
+|**DATM**              | CDEPS            | [ESCOMP/CDEPS](https://github.com/ESCOMP/CDEPS) - master branch (e9a9660) | 
+|**OCN**              | HYCOM           | [hafs-community/HYCOM-src](https://github.com/hafs-community/HYCOM-src.git) - feature/NUOPC_merged branch (8c7dc09) |
+|**MED**              | CMEPS           | [ESCOMP/CMEPS](https://github.com/ESCOMP/CMEPS) - feature/hafs_cdeps branch (c6ca6cd)|
+|**DRV**              | NEMS            | [NEMS](https://github.com/uturuncoglu/NEMS.git) - feature/hafs_cdeps branch (32e8357)|
+
+## Supported Compsets
+
+The current implementation only supports data atmosphere (ECMWF's [ERA5](https://www.ecmwf.int/en/forecasts/datasets/reanalysis-datasets/era5) Reanalysis) and active HYCOM configuration but this will be extended to run configuration of active model (forecast) and data ocean case.
+
+## Supported Data Streams
+
+* Data Atmosphere (DATM):
+	* **ECMWF's ERA5 Reanalysis** - The data cover the Earth on a T639 (~ 30 km at Eq.) grid and resolve the atmosphere using 137 levels from the surface up to a height of 80km. ERA5 includes information about uncertainties for all variables at reduced spatial and temporal resolutions. The temporal resolution of the data is hourly.
+
+## Implementation Details and Current Limitations
+
+* The current implementation includes two model component that require [PIO](https://github.com/NCAR/ParallelIO) library to access (read and write) netCDF files. In this design, the NEMS build system is modified to use PIO library shipped as a part of CMEPS to build both CMEPS and CDEPS.
+
+* The CMEPS used in [UFS S2S model](https://github.com/ufs-community/ufs-s2s-model) is mainly responsible to initialization of PIO library. Since, there are two components (CMEPS and CDEPS) that require PIO in the HAFS model, this approach fails beacuse the PIO initialization will be only vaild for mediator component (CMEPS). To fix the issue, PIO initialization is moved to NEMS driver. By this way, all the components could benefit of using PIO. The PIO initialization is also defined as optional in the mediator to support different UFS applications such as UFS S2S and HAFS. 
+
+* The UFS Weather Model is basically designed to have FV3 model always active. The build system of the model is slightly modified not to build FV3 and FMS in case of using data atmosphere.
+
+* The current implementation uses custom build ESMF library (8.1.0 b24), which can be accessed by following commands.
+
+  ```
+  module use /work/noaa/nems/tufuk/progs/modulefiles/esmfpkgs/intel/2018.4
+  module load esmf-8.1.0b24_patched_nothreading-ncdfio-intelmpi-O
+  ```
+
+## Steps to run the model (DATM+HYCOM)
+
+```
+# Get application
+# The NOAA Gerrit access need to be setup previously 
+git clone --recursive -b feature/hafs_cdeps https://github.com/uturuncoglu/HAFS.git
+
+# Build the model (HYCOM+CMEPS+CDEPS)
+# build_forecast.sh will call following command
+# ./compile.sh "$FV3" "$target" "HYCOM=Y CMEPS=Y CDEPS=Y" 32bit YES NO
+# $GROUP points to the group directory that user belongs such as nems
+cd /work/noaa/$GROUP/$USER/HAFS/sorc
+./build_forecast.sh
+
+# Copy static run directory and extract it
+cd /work/noaa/$GROUP/$USER/
+cp /work/noaa/nems/tufuk/share/RUN_test.tar.gz .
+tar -zxvf RUN_test_20201022.tar.gz
+
+# Link model executable to run directory
+cd RUN_test
+ln -s /work/noaa/$GROUP/$USER/HAFS/sorc/hafs_forecast.fd/tests/fv3_32bit.exe .
+
+# Edit datm_in and fix following paths accounding to the run directory
+# model_maskfile that points ERA5 ESMF mesh file
+# model_meshfile ERA5 ESMF mesh file
+
+# Edit datm.streams.xml and fix following paths accounding to the run directory
+# stream_mesh_file that points ERA5 ESMF mesh file
+# stream_data_files that points ERA5 input
+
+# Optional: edit job_card and change defined account 
+# by default it is set as #SBATCH --account=nems
+
+# Submit job
+sbatch job_card
+```
+
+## Initial validation with ERA5 dataset
+
+The initial results of sea surface temperature (SST) for HYCOM coupled with ERA5 data atmosphere can be seen in Fig. 1 (2019-09-02). In this case, the model results are compared with the available observation (OBS, [GHRSST](https://www.ghrsst.org)), standalone HYCOM simulation forced with GFS v15 (GFS) and HYCOM coupeld with CDEPS data atmosphere using ERA5 dataset (ERA). As it can be seen that, the ERA simulation is able to reproduce main spatial and temporal characteristics of both observational data and model forced with GFS v15 output.
+
+|   |
+|:-:|
+| <img src="images/Fig_02_20190902.png"> |
+| *Figure 1: Daily average sea surface temperature (SST) and time-series. The grey shaded area in the time series show the time period (2019-09-02) that is used to calculate daily avarage for spatial plot. The black box in the spatial plot indicates the sub-region that is used to caluclate the time-series.* | 
+
+## What is next?
+
+* The implementation needs to be integrated with the model more tightly by using regression test approach (_rt.sh_). This is currently under progress.
+
+* In HYCOM side, the model still reads the forcing from static files and ESMF/NUOPC layer is updating or overwriting them in the coupled mode. It would be nice to have a set of forcing files full of zeros. This will help us in the development phase to be sure that all the fileds are overwriten by HYCOM ESMF/NUOPC cap.
+
+* The configuration of active atmosphere and data ocean needs to be implmented. This will also requires to add new data stream in CDEPS side to allow foring active atmosphere with high-resolution (both temporal and spatial) ocean product. The possible candidates are;
+
+	* [GHRSST](https://www.ghrsst.org) - 2002-ongoing (daily), ~5km
+	* [NOAA High-Resolution Blenden Analysis of SST](https://climatedataguide.ucar.edu/climate-data/sst-data-noaa-high-resolution-025x025-blended-analysis-daily-sst-and-ice-oisstv2) - 1981-ongoing (daily), 0.25 deg.
+
+* The CDEPS need to be improved to support temporally subsettted data files. There is an active issue about it and can be found in [here](https://github.com/ESCOMP/CDEPS/issues/26).
+
+
