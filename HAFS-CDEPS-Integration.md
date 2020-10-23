@@ -30,8 +30,6 @@ The current implementation is tested on the **MSU Orion** platform.
 
 * The CMEPS used in [UFS S2S model](https://github.com/ufs-community/ufs-s2s-model) is currently responsible to initialization of the PIO library. Since there are now two components (CMEPS and CDEPS) that require PIO in the HAFS model, this approach fails because the PIO initialization will be only valid for the mediator component (CMEPS). To fix the issue, the PIO initialization has been moved to the NEMS driver. In this way, multiple components can use PIO. The PIO initialization has been made optional in the mediator to support different UFS applications such as UFS S2S and HAFS. 
 
-* The UFS Weather Model is designed to have the FV3atm model always active. The build system of the model is slightly modified not to build FV3 and FMS in case of using data atmosphere.
-
 * The current implementation uses custom build ESMF library (8.1.0 b24), which can be accessed by following commands.
 
   ```
